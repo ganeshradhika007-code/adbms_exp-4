@@ -1,0 +1,72 @@
+-- Start the transaction
+BEGIN;
+
+-- Insert multiple payment records
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES
+(1, 'Ashish', 5000.00, '2024-06-01'),
+(2, 'Smaran', 4500.00, '2024-06-02'),
+(3, 'Vaibhav', 5500.00, '2024-06-03');
+
+-- Commit the transaction
+COMMIT;
+
+-- Verify inserted records
+SELECT * FROM FeePayments;
+-- Start the transaction
+BEGIN;
+
+-- Attempt to insert a valid record
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (4, 'Kiran', 4000.00, '2024-06-04');
+
+-- Attempt to insert an invalid record (duplicate ID = 1)
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (1, 'Ashish', 5000.00, '2024-06-01');
+
+-- Check for errors and rollback if any
+ROLLBACK;
+
+-- Verify table state
+SELECT * FROM FeePayments;
+BEGIN;
+
+-- First valid insert
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (5, 'Rahul', 4800.00, '2024-06-05');
+
+-- Second invalid insert (NULL student_name violates NOT NULL)
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (6, NULL, 5200.00, '2024-06-06');
+
+-- Rollback due to failure
+ROLLBACK;
+
+-- Verify table state
+SELECT * FROM FeePayments;
+
+-- Session 1
+BEGIN;
+
+-- Valid inserts
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (4, 'Kiran', 4000.00, '2024-06-04'),
+       (5, 'Rahul', 4800.00, '2024-06-05');
+
+-- Attempt a failed insert (duplicate payment_id)
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (1, 'Ashish', 5000.00, '2024-06-01');
+
+-- Transaction fails, rollback entire operation
+ROLLBACK;
+
+-- Session 2: New valid transaction
+BEGIN;
+
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (6, 'Neha', 5100.00, '2024-06-06');
+
+COMMIT;
+
+-- Verify final table state
+SELECT * FROM FeePayments;
